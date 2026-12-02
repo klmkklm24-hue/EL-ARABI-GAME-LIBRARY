@@ -4,6 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0b1220">
+<meta name="description" content="Prends le volant dans ARABI DRIFT, un jeu de conduite et de drift dans les rues de Casablanca.">
+<meta property="og:title" content="ARABI DRIFT | EL-ARABI GAME LIBRARY">
+<meta property="og:description" content="Drifte dans Casablanca, accomplis les missions et échappe à la police.">
+<meta property="og:type" content="website">
 <title>ARABI DRIFT</title>
 <style>
 *{box-sizing:border-box}
@@ -42,7 +46,61 @@ a.btn{display:inline-block;border-radius:12px;padding:11px 15px;background:#4361
 .ctrl:active{background:#2a4a7a}
 @media(max-width:480px){.ctrl{width:50px;height:50px;font-size:18px}.pad{gap:6px}}
 #err{display:none;position:absolute;left:8px;right:8px;bottom:90px;background:#b00020;color:#fff;padding:8px;border-radius:8px;font-size:12px;z-index:9;pointer-events:none}
+
+:root{--morocco-red:#b42332;--morocco-green:#16834b;--morocco-gold:#e7bd63;--morocco-sand:#ead9b5}
+html,body{background-color:#100d12;color:#fff8ed}
+#ov{background:#100d12d9}
+.panel,.box{border-color:#e7bd6355;box-shadow:0 18px 50px #0008, inset 0 1px #ffffff14}
+.panel{background:linear-gradient(150deg,#352526f5,#171316f5)}
+button,.btn{background:linear-gradient(135deg,#b42332,#7c1d2b);border:1px solid #e7bd6377;color:#fff8ed}
+.blue{background:linear-gradient(135deg,#16834b,#105934)}
+:focus-visible{outline:3px solid var(--morocco-gold);outline-offset:3px}
+html[data-theme="light"] .panel{color:#251b17;background:#fffaf0}
+html[data-theme="light"] .small{color:#524337}
+html[data-theme="light"] body{background:#f3ead9}
+html[data-theme="light"] #ov{background:#f3ead9dc}
 </style>
+<script>
+(() => {
+  const store = (key, value) => { try { localStorage.setItem(key, value); } catch (error) { console.error("Preference non sauvegardée :", error); } };
+  let theme = "dark";
+  try { theme = localStorage.getItem("arabi-theme") === "light" ? "light" : "dark"; } catch (error) { console.error("Préférence du thème inaccessible :", error); }
+  document.documentElement.dataset.theme = theme;
+  document.addEventListener("DOMContentLoaded", () => {
+    const dock = document.createElement("div");
+    Object.assign(dock.style, { position: "fixed", left: "8px", top: "50%", zIndex: "1100", transform: "translateY(-50%)", display: "grid", gap: "8px" });
+    const button = document.createElement("button");
+    button.type = "button"; button.textContent = theme === "light" ? "☾" : "☀";
+    button.setAttribute("aria-label", theme === "light" ? "Activer le thème sombre" : "Activer le thème clair");
+    Object.assign(button.style, { width: "42px", height: "46px", padding: "0", borderRadius: "14px", border: "1px solid #e7bd6377", background: "#211a1bed", color: "#f3d58c", fontSize: "21px", cursor: "pointer", boxShadow: "0 8px 24px #0007" });
+    button.addEventListener("click", () => { theme = theme === "light" ? "dark" : "light"; document.documentElement.dataset.theme = theme; button.textContent = theme === "light" ? "☾" : "☀"; button.setAttribute("aria-label", theme === "light" ? "Activer le thème sombre" : "Activer le thème clair"); store("arabi-theme", theme); });
+    dock.appendChild(button);
+    const music = document.createElement("button"), key = "arabi-music-page4.html";
+    let on = false, audio = null, timer = 0, step = 0;
+    try { on = localStorage.getItem(key) === "on"; } catch (error) { console.error("Préférence musicale inaccessible :", error); }
+    const update = () => { music.textContent = on ? "🔊" : "🔇"; music.setAttribute("aria-label", on ? "Couper la musique" : "Activer la musique"); music.title = music.getAttribute("aria-label"); };
+    const play = () => {
+      const Audio = window.AudioContext || window.webkitAudioContext;
+      if (!Audio) { music.title = "Web Audio n'est pas disponible dans ce navigateur."; return; }
+      try {
+        audio = audio || new Audio(); if (audio.state === "suspended") audio.resume();
+        const run = () => { if (!on) return; const osc = audio.createOscillator(), gain = audio.createGain(), now = audio.currentTime; osc.type = "triangle"; osc.frequency.value = [196,220,261.63,293.66,329.63,293.66,261.63,220][step++%8]; gain.gain.setValueAtTime(.0001,now); gain.gain.exponentialRampToValueAtTime(.018,now+.025); gain.gain.exponentialRampToValueAtTime(.0001,now+.32); osc.connect(gain); gain.connect(audio.destination); osc.start(now); osc.stop(now+.34); };
+        clearInterval(timer); run(); timer = setInterval(run,360);
+      } catch (error) { console.error("Impossible de démarrer la musique :", error); music.title = "Impossible de démarrer la musique."; }
+    };
+    music.type = "button"; music.style.cssText = button.style.cssText;
+    music.addEventListener("click", () => { on = !on; store(key, on ? "on" : "off"); if (on) play(); else clearInterval(timer); update(); });
+    if (on) document.addEventListener("pointerdown", play, { once: true });
+    update(); dock.appendChild(music); document.body.appendChild(dock);
+  });
+})();
+</script>
+<script>
+(() => {
+  const style=document.createElement("style");style.textContent="@keyframes arabi-enter{from{opacity:0}to{opacity:1}}body{animation:arabi-enter .28s ease both}body.arabi-exit{opacity:0;transition:opacity .16s ease}@media(prefers-reduced-motion:reduce){body{animation:none!important}body.arabi-exit{transition:none!important}}";document.head.appendChild(style);
+  document.addEventListener("DOMContentLoaded",()=>document.addEventListener("click",event=>{const link=event.target.closest("a[href]");if(!link||link.target||link.hasAttribute("download"))return;const target=new URL(link.href,location.href);if(target.origin!==location.origin||target.pathname===location.pathname||matchMedia("(prefers-reduced-motion: reduce)").matches)return;event.preventDefault();document.body.classList.add("arabi-exit");setTimeout(()=>location.assign(target.href),160)}));
+})();
+</script>
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -261,6 +319,7 @@ const persist=()=>{try{localStorage.setItem('arabiDrift',JSON.stringify(save))}c
 
 /* الحالة */
 let state='menu',P,cops=[],pk=[],tg=[],marks=[],parts=[],mst,mi=save.mi,cam={x:0,y:0},shake=0,bust=0,drift=0,time=0,last=0,hudT=0,toastT=0,muted=false;
+try{muted=localStorage.getItem('arabi-sound-page4')==='off'}catch(e){console.error('Préférence sonore inaccessible:',e)}
 const K={l:0,r:0,up:0,dn:0,hb:0,nt:0};
 let ac=null,eng=null,engG=null;
 function snd(){
@@ -314,7 +373,9 @@ $('back').onclick=()=>show('menu');$('home').onclick=()=>{state='menu';show('men
 function pauseG(){if(state==='play'){state='pause';show('pause');if(engG)engG.gain.value=0}}
 function resumeG(){if(state==='pause'){state='play';last=performance.now();show('game')}}
 $('pz').onclick=pauseG;$('resume').onclick=resumeG;
-$('mu').onclick=()=>{muted=!muted;$('mu').textContent=muted?'🔇':'🔊';if(muted&&engG)engG.gain.value=0};
+$('mu').textContent=muted?'🔇':'🔊';
+$('mu').setAttribute('aria-label',muted?'Activer le son':'Couper le son');
+$('mu').onclick=()=>{muted=!muted;$('mu').textContent=muted?'🔇':'🔊';$('mu').setAttribute('aria-label',muted?'Activer le son':'Couper le son');try{localStorage.setItem('arabi-sound-page4',muted?'off':'on')}catch(e){console.error('Préférence sonore non sauvegardée:',e)}if(muted&&engG)engG.gain.value=0};
 function renderShop(){
  $('bk2').textContent=save.coins;
  $('items').innerHTML=CARS.map((c,i)=>{
