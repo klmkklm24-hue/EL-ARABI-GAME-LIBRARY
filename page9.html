@@ -3,6 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#100d12">
+<meta name="description" content="Joue à ARABI STICKMAN PARTY, trois mini-défis en darija avec commandes tactiles et musique générée en Web Audio.">
+<meta property="og:title" content="ARABI STICKMAN PARTY | EL-ARABI GAME LIBRARY">
+<meta property="og:description" content="Cours, esquive les pierres et tire la corde dans cette fête Stickman marocaine.">
+<meta property="og:type" content="website">
 <title>ARABI STICKMAN PARTY</title>
 <style>
 *{box-sizing:border-box}
@@ -21,7 +26,33 @@ canvas{display:block;width:100%;height:auto;touch-action:none;background:#ffe3a3
 #btns{display:flex;flex-direction:column;gap:8px;width:min(300px,100%)}
 #btns small{font-weight:normal;opacity:.85}
 .tip{font-size:13px;color:#d9b99b;line-height:1.6;text-align:center}
+
+:root{--morocco-red:#b42332;--morocco-green:#16834b;--morocco-gold:#e7bd63;--morocco-sand:#ead9b5}
+body{background:radial-gradient(ellipse at 10% 5%,#76232c55,transparent 38%),radial-gradient(ellipse at 90% 25%,#17643c33,transparent 34%),#100d12;color:#fff8ed}
+header{background:linear-gradient(100deg,#352526,#211719);border-bottom:1px solid #e7bd6344}
+h1,#ov h2{color:var(--morocco-gold)}
+#wrap{border-color:#e7bd6377;box-shadow:0 18px 45px #0008,0 0 25px #e7bd6322}
+#ov{background:#100d12e8}
+button{background:linear-gradient(135deg,#b42332,#7c1d2b);border-color:#e7bd6377}
+button:focus-visible{outline-color:var(--morocco-gold)}
+html[data-theme="light"] #ov{background:#f3ead9ed;color:#251b17}
+html[data-theme="light"] .tip{color:#524337}
+html[data-theme="light"] body{background:#f3ead9}
 </style>
+<script>
+(() => {
+  const store=(key,value)=>{try{localStorage.setItem(key,value)}catch(error){console.error("Preference non sauvegardée :",error)}};
+  let theme="dark";try{theme=localStorage.getItem("arabi-theme")==="light"?"light":"dark"}catch(error){console.error("Préférence du thème inaccessible :",error)}
+  document.documentElement.dataset.theme=theme;
+  document.addEventListener("DOMContentLoaded",()=>{const button=document.createElement("button");button.type="button";button.textContent=theme==="light"?"☾":"☀";button.setAttribute("aria-label",theme==="light"?"Activer le thème sombre":"Activer le thème clair");button.title=button.getAttribute("aria-label");Object.assign(button.style,{position:"fixed",left:"8px",top:"50%",zIndex:"1100",transform:"translateY(-50%)",width:"42px",height:"46px",padding:"0",borderRadius:"14px",border:"1px solid #e7bd6377",background:"#211a1bed",color:"#f3d58c",fontSize:"21px",cursor:"pointer",boxShadow:"0 8px 24px #0007"});button.addEventListener("click",()=>{theme=theme==="light"?"dark":"light";document.documentElement.dataset.theme=theme;button.textContent=theme==="light"?"☾":"☀";button.setAttribute("aria-label",theme==="light"?"Activer le thème sombre":"Activer le thème clair");button.title=button.getAttribute("aria-label");store("arabi-theme",theme)});document.body.appendChild(button)});
+})();
+</script>
+<script>
+(() => {
+  const style=document.createElement("style");style.textContent="@keyframes arabi-enter{from{opacity:0}to{opacity:1}}body{animation:arabi-enter .28s ease both}body.arabi-exit{opacity:0;transition:opacity .16s ease}@media(prefers-reduced-motion:reduce){body{animation:none!important}body.arabi-exit{transition:none!important}}";document.head.appendChild(style);
+  document.addEventListener("DOMContentLoaded",()=>document.addEventListener("click",event=>{const link=event.target.closest("a[href]");if(!link||link.target||link.hasAttribute("download"))return;const target=new URL(link.href,location.href);if(target.origin!==location.origin||target.pathname===location.pathname||matchMedia("(prefers-reduced-motion: reduce)").matches)return;event.preventDefault();document.body.classList.add("arabi-exit");setTimeout(()=>location.assign(target.href),160)}));
+})();
+</script>
 </head>
 <body>
 <header>
@@ -43,6 +74,7 @@ canvas{display:block;width:100%;height:auto;touch-action:none;background:#ffe3a3
 const $=id=>document.getElementById(id),cv=$('c'),x=cv.getContext('2d'),W=640,H=360,GY=300;
 let mode='menu',cur='run',score=0,tm=0,sc=0,ph=0,ptr=null,best={},keys={},R,D,T,last=0;
 let ac=null,mus=false,userOff=false,mt=null,step=0;
+try{userOff=localStorage.getItem('arabi-music-page9')==='off'}catch(e){console.error('Préférence musicale inaccessible:',e)}
 try{best=JSON.parse(localStorage.getItem('arabi-stickman')||'{}')}catch(e){}
 const NAMES={run:'🏃 جري وقفز',dodge:'🪨 تفادى الحجر',tap:'🪢 جبد الحبل'};
 const HINT={run:'Space / دوز على الشاشة باش تنقز',dodge:'الأسهم ولا جرّ صبعك باش تتفادى',tap:'دوز بسرعة بسرعة باش تجبد الحبل!'};
@@ -64,10 +96,12 @@ function beat(){
 }
 function music(on){
  mus=on;$('mbtn').textContent=on?'🔊 الموسيقى':'🔇 الموسيقى';
+ try{localStorage.setItem('arabi-music-page9',on?'on':'off')}catch(e){console.error('Préférence musicale non sauvegardée:',e)}
  clearInterval(mt);
  if(on){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();mt=setInterval(beat,170)}catch(e){}}
 }
-$('mbtn').onclick=()=>{userOff=mus;music(!mus)};
+$('mbtn').textContent=userOff?'🔇 الموسيقى':'🔊 الموسيقى';
+$('mbtn').onclick=()=>{const enabled=userOff;userOff=!enabled;music(enabled)};
 
 /* القائمة والنهاية */
 function menu(){
