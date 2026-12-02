@@ -1,12 +1,14 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta property="og:site_name" content="EL ARABI GAME LIBRARY">
-<meta name="application-name" content="EL ARABI GAME LIBRARY">   
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#080b16">
-<title>EL-ARABI GAME LIBRARY</title>
+<meta name="description" content="Découvrez EL-ARABI GAME LIBRARY, une collection de mini-jeux inspirés du Maroc, jouables sur ordinateur et mobile.">
+<meta property="og:title" content="EL-ARABI GAME LIBRARY">
+<meta property="og:description" content="Neuf mini-jeux, une seule bibliothèque. Jouez gratuitement sur ordinateur ou mobile.">
+<meta property="og:type" content="website">
+<title>EL-ARABI | Game Universe</title>
 
 <style>
 :root {
@@ -559,7 +561,105 @@ footer span {
         transition: none !important;
     }
 }
+
+:root {
+    --morocco-red: #b42332;
+    --morocco-green: #16834b;
+    --morocco-gold: #e7bd63;
+    --morocco-sand: #ead9b5;
+    --bg: #100d12;
+    --panel: #211a1b;
+    --blue: var(--morocco-gold);
+    --purple: var(--morocco-red);
+    --white: #fff8ed;
+    --muted: #d3c8b6;
+}
+body {
+    background:
+        radial-gradient(ellipse at 12% 10%, #76232c55, transparent 38%),
+        radial-gradient(ellipse at 88% 40%, #17643c3d, transparent 34%),
+        repeating-linear-gradient(45deg, #ffffff04 0 1px, transparent 1px 28px),
+        var(--bg);
+    background-attachment: fixed;
+}
+.game-card {
+    background: linear-gradient(145deg, #352526dc, #171316eF);
+    border-color: #e7bd6333;
+    box-shadow: inset 0 1px #ffffff0c, 0 18px 45px #0005;
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+}
+.game-card:hover { border-color: var(--morocco-gold); box-shadow: 0 18px 45px #0007, 0 0 25px #e7bd6320; }
+.game-icon { background: linear-gradient(145deg, #16834b33, #b4233233); border-color: #e7bd6344; }
+.btn-primary { color: #20170d; background: linear-gradient(105deg, #f3d58c, #dcae4e); }
+.btn-secondary { border-color: #e7bd6355; background: #ffffff0a; }
+:focus-visible { outline: 3px solid var(--morocco-gold); outline-offset: 4px; }
+@keyframes hero-arrive { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.hero-content { animation: hero-arrive .8s both; }
+.hero { min-height: min(100svh, 850px); }
+.orbit { animation: orbit-drift 70s linear infinite; }
+@keyframes orbit-drift { to { transform: rotate(335deg) scaleY(.72); } }
+.game-card { opacity: 0; transform: translateY(18px); transition: opacity .55s ease, transform .55s ease, border-color .25s, box-shadow .25s; }
+.game-card.in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .hero-content { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .orbit, .game-card { animation: none; opacity: 1; transform: none; } }
+html[data-theme="light"] body { color: #281d17; background: radial-gradient(ellipse at 12% 10%, #f0dfc2, transparent 38%), #f7f0e2; }
+html[data-theme="light"] .nav-status, html[data-theme="light"] .stats, html[data-theme="light"] .rules,
+html[data-theme="light"] .game-card { color: #281d17; background: #fffaf0; border-color: #b4233240; }
+html[data-theme="light"] .hero-description, html[data-theme="light"] .section-heading p,
+html[data-theme="light"] .game-card p, html[data-theme="light"] .rules p { color: #524337; }
+html[data-theme="light"] footer { color: #524337; }
 </style>
+<script>
+(() => {
+  const store = (key, value) => { try { localStorage.setItem(key, value); } catch (error) { console.error("Preference non sauvegardée :", error); } };
+  let theme = "dark";
+  try { theme = localStorage.getItem("arabi-theme") === "light" ? "light" : "dark"; } catch (error) { console.error("Préférence du thème inaccessible :", error); }
+  document.documentElement.dataset.theme = theme;
+  document.addEventListener("DOMContentLoaded", () => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = theme === "light" ? "☾" : "☀";
+    button.setAttribute("aria-label", theme === "light" ? "Activer le thème sombre" : "Activer le thème clair");
+    button.title = button.getAttribute("aria-label");
+    Object.assign(button.style, { position: "fixed", left: "10px", top: "50%", zIndex: "1100", transform: "translateY(-50%)", width: "42px", height: "46px", padding: "0", borderRadius: "14px", border: "1px solid #e7bd6377", background: "#211a1bed", color: "#f3d58c", fontSize: "21px", cursor: "pointer", boxShadow: "0 8px 24px #0007" });
+    button.addEventListener("click", () => {
+      theme = theme === "light" ? "dark" : "light";
+      document.documentElement.dataset.theme = theme;
+      button.textContent = theme === "light" ? "☾" : "☀";
+      button.setAttribute("aria-label", theme === "light" ? "Activer le thème sombre" : "Activer le thème clair");
+      button.title = button.getAttribute("aria-label");
+      store("arabi-theme", theme);
+    });
+    document.body.appendChild(button);
+  });
+})();
+</script>
+<script>
+(() => {
+  const style = document.createElement("style");
+  style.textContent = "@keyframes arabi-enter{from{opacity:0}to{opacity:1}}body{animation:arabi-enter .28s ease both}body.arabi-exit{opacity:0;transition:opacity .16s ease}@media(prefers-reduced-motion:reduce){body{animation:none!important}body.arabi-exit{transition:none!important}}";
+  document.head.appendChild(style);
+  document.addEventListener("DOMContentLoaded", () => {
+    document.addEventListener("click", event => {
+      const link = event.target.closest("a[href]");
+      if (!link || link.target || link.hasAttribute("download")) return;
+      const target = new URL(link.href, location.href);
+      if (target.origin !== location.origin || target.pathname === location.pathname || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      event.preventDefault();
+      document.body.classList.add("arabi-exit");
+      setTimeout(() => location.assign(target.href), 160);
+    });
+    const cards = document.querySelectorAll(".game-card");
+    if (!cards.length || document.documentElement.classList.contains("js")) return;
+    if (!("IntersectionObserver" in window)) { cards.forEach(card => card.classList.add("in")); return; }
+    const observer = new IntersectionObserver(entries => entries.forEach(entry => {
+      if (entry.isIntersecting) { entry.target.classList.add("in"); observer.unobserve(entry.target); }
+    }), { threshold: .08 });
+    cards.forEach(card => observer.observe(card));
+  });
+})();
+</script>
 </head>
 
 <body>
@@ -635,7 +735,7 @@ footer span {
 
     <section class="stats" aria-label="Project highlights">
         <div class="stat">
-            <strong>04+</strong>
+            <strong>09</strong>
             <small>GAMES TO EXPLORE</small>
         </div>
         <div class="stat">
@@ -668,15 +768,15 @@ footer span {
 
             <article class="game-card" style="--card-glow:#ffad42">
                 <div class="game-icon">🏎️</div>
-                <h3>ARABI DRIVER KING</h3>
+                <h3>ARABI DRIFT</h3>
                 <p>Take the wheel and test your driving skills.</p>
                 <a class="game-link" href="page4.html">PLAY GAME ↗</a>
             </article>
 
             <article class="game-card" style="--card-glow:#b65cff">
                 <div class="game-icon">🌃</div>
-                <h3>ARABI DRIFT: CASA</h3>
-                <p>ARABI nights, city roads, drifting and high scores.</p>
+                <h3>ARABI SURVIVORS</h3>
+                <p>Survis aux vagues de zombies et améliore tes armes.</p>
                 <a class="game-link" href="page5.html">PLAY GAME ↗</a>
             </article>
 
@@ -696,9 +796,9 @@ footer span {
 
             <article class="game-card" style="--card-glow:#9b5cff">
                 <div class="game-icon">🚀</div>
-                <h3>MORE TO COME</h3>
-                <p>The EL-ARABI universe is ready for its next adventure.</p>
-                <a class="game-link" href="page2.html">CLICK POUR TEDKHOL LIBRARY</a>
+                <h3>ARABI FIGHT</h3>
+                <p>Défie six combattants et deviens le champion de l’arène.</p>
+                <a class="game-link" href="page11.html">PLAY GAME ↗</a>
             </article>
         </div>
     </section>
