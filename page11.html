@@ -4,6 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1a0d12">
+<meta name="description" content="Affronte six combattants dans ARABI FIGHT, un jeu de combat avec progression, coups spéciaux et commandes tactiles.">
+<meta property="og:title" content="ARABI FIGHT | EL-ARABI GAME LIBRARY">
+<meta property="og:description" content="Maîtrise les coups, défends-toi et deviens le champion de l'arène.">
+<meta property="og:type" content="website">
 <title>ARABI FIGHT</title>
 <style>
 *{box-sizing:border-box}
@@ -25,7 +29,32 @@ canvas{display:block;width:100%;height:auto;background:#222}
 .tc button:active{background:#c1272d}
 .tip{font-size:13px;color:#d9b99b;line-height:1.6;text-align:center;margin:6px 0}
 @media(pointer:coarse),(max-width:760px){.tc{display:flex}}
+
+:root{--morocco-red:#b42332;--morocco-green:#16834b;--morocco-gold:#e7bd63;--morocco-sand:#ead9b5}
+body{background:radial-gradient(ellipse at 10% 5%,#76232c55,transparent 36%),radial-gradient(ellipse at 90% 30%,#17643c33,transparent 34%),#100d12;color:#fff8ed}
+header{background:linear-gradient(100deg,#352526,#211719);border-bottom:1px solid #e7bd6344}
+h1,#ov h2{color:var(--morocco-gold)}
+#wrap{border-color:#e7bd6377;box-shadow:0 18px 48px #0008,0 0 24px #e7bd6322}
+#ov{background:#100d12e8}
+button{background:linear-gradient(135deg,#b42332,#7c1d2b);border-color:#e7bd6377}
+button:focus-visible{outline-color:var(--morocco-gold)}
+html[data-theme="light"] #ov{background:#f3ead9ed;color:#251b17}
+html[data-theme="light"] body{background:#f3ead9}
 </style>
+<script>
+(() => {
+  const store=(key,value)=>{try{localStorage.setItem(key,value)}catch(error){console.error("Preference non sauvegardée :",error)}};
+  let theme="dark";try{theme=localStorage.getItem("arabi-theme")==="light"?"light":"dark"}catch(error){console.error("Préférence du thème inaccessible :",error)}
+  document.documentElement.dataset.theme=theme;
+  document.addEventListener("DOMContentLoaded",()=>{const button=document.createElement("button");button.type="button";button.textContent=theme==="light"?"☾":"☀";button.setAttribute("aria-label",theme==="light"?"Activer le thème sombre":"Activer le thème clair");button.title=button.getAttribute("aria-label");Object.assign(button.style,{position:"fixed",left:"8px",top:"50%",zIndex:"1100",transform:"translateY(-50%)",width:"42px",height:"46px",padding:"0",borderRadius:"14px",border:"1px solid #e7bd6377",background:"#211a1bed",color:"#f3d58c",fontSize:"21px",cursor:"pointer",boxShadow:"0 8px 24px #0007"});button.addEventListener("click",()=>{theme=theme==="light"?"dark":"light";document.documentElement.dataset.theme=theme;button.textContent=theme==="light"?"☾":"☀";button.setAttribute("aria-label",theme==="light"?"Activer le thème sombre":"Activer le thème clair");button.title=button.getAttribute("aria-label");store("arabi-theme",theme)});document.body.appendChild(button)});
+})();
+</script>
+<script>
+(() => {
+  const style=document.createElement("style");style.textContent="@keyframes arabi-enter{from{opacity:0}to{opacity:1}}body{animation:arabi-enter .28s ease both}body.arabi-exit{opacity:0;transition:opacity .16s ease}@media(prefers-reduced-motion:reduce){body{animation:none!important}body.arabi-exit{transition:none!important}}";document.head.appendChild(style);
+  document.addEventListener("DOMContentLoaded",()=>document.addEventListener("click",event=>{const link=event.target.closest("a[href]");if(!link||link.target||link.hasAttribute("download"))return;const target=new URL(link.href,location.href);if(target.origin!==location.origin||target.pathname===location.pathname||matchMedia("(prefers-reduced-motion: reduce)").matches)return;event.preventDefault();document.body.classList.add("arabi-exit");setTimeout(()=>location.assign(target.href),160)}));
+})();
+</script>
 </head>
 <body>
 <header>
@@ -145,12 +174,14 @@ const q=a=>performance.now()-(Q[a]||0)<150;
 
 /* الصوت */
 let ac=null,mus=false,userOff=false,mt=null,stp=0;
+try{userOff=localStorage.getItem('arabi-music-page11')==='off'}catch(e){console.error('Préférence musicale inaccessible:',e)}
 function note(f,d,ty,v){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(ac.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.stop(ac.currentTime+d)}
 function sfx(t){({hit:()=>note(120,.12,'square',.12),block:()=>note(320,.06,'triangle',.08),whoosh:()=>note(520,.08,'sawtooth',.03),spec:()=>note(220,.3,'sawtooth',.08),ko:()=>note(80,.6,'sawtooth',.14)})[t]()}
 const SC=[164.8,174.6,207.7,220,246.9,261.6,293.7,329.6],ML=[7,5,4,3,4,2,3,0,7,6,5,4,5,3,2,0];
 function beat(){const i=stp++%16;note(SC[ML[i]]*2,.18,'triangle',.04);if(i%4===0)note(82.4,.35,'sine',.1);if(i%2===0)note(i%4===2?70:55,.07,'square',.035)}
-function music(on){mus=on;$('mbtn').textContent=on?'🔊 الموسيقى':'🔇 الموسيقى';clearInterval(mt);if(on){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();mt=setInterval(beat,150)}catch(e){}}}
-$('mbtn').onclick=()=>{userOff=mus;music(!mus)};
+function music(on){mus=on;$('mbtn').textContent=on?'🔊 الموسيقى':'🔇 الموسيقى';try{localStorage.setItem('arabi-music-page11',on?'on':'off')}catch(e){console.error('Préférence musicale non sauvegardée:',e)}clearInterval(mt);if(on){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();mt=setInterval(beat,150)}catch(e){console.error('Impossible de démarrer la musique:',e)}}}
+$('mbtn').textContent=userOff?'🔇 الموسيقى':'🔊 الموسيقى';
+$('mbtn').onclick=()=>{const enabled=userOff;userOff=!enabled;music(enabled)};
 
 /* القتال */
 function atk(f,k){f.st=k;f.t=0;f.d=ATT[k].d;f.hit=false;f.vx=0;sfx('whoosh')}
