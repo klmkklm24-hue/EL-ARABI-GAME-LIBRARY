@@ -180,6 +180,7 @@ main { width: min(1100px, 94%); margin: auto; padding-bottom: 40px; }
 .game-icon.wide { font-size: 46px; }
 
 .game-card h3 { margin: 0 0 10px; color: var(--gold); font-size: 20px; line-height: 1.4; overflow-wrap: anywhere; position: relative; }
+.best-badge { align-self: flex-start; margin: -4px 0 12px; padding: 5px 9px; border: 1px solid #e7bd6355; border-radius: 999px; color: var(--morocco-gold); background: #e7bd6312; font-size: 11px; font-weight: 800; }
 .game-card p { color: var(--muted); line-height: 1.8; margin: 0 0 18px; flex: 1; position: relative; }
 
 .play {
@@ -228,7 +229,98 @@ footer strong { color: var(--gold); }
   *, *::before, *::after { transition: none !important; animation: none !important; }
   .js .game-card { opacity: 1; transform: none; }
 }
+
+:root {
+  --morocco-red: #b42332;
+  --morocco-green: #16834b;
+  --morocco-gold: #e7bd63;
+  --morocco-sand: #ead9b5;
+  --bg: #100d12;
+  --panel: #211a1b;
+  --panel2: #302326;
+  --gold: var(--morocco-gold);
+  --cyan: #66c994;
+  --pink: var(--morocco-red);
+  --text: #fff8ed;
+  --muted: #d3c8b6;
+}
+body {
+  background:
+    radial-gradient(ellipse at 12% 5%, #76232c55, transparent 34%),
+    radial-gradient(ellipse at 88% 30%, #17643c3d, transparent 32%),
+    repeating-linear-gradient(45deg, #ffffff04 0 1px, transparent 1px 28px),
+    var(--bg);
+}
+nav { background: #171214eF; border-color: #e7bd6333; }
+.nav-link, #gameSearch, #sortSel, .stat, .tips {
+  background-color: #241c1ceF;
+  border-color: #e7bd6333;
+  color: #fff8ed;
+}
+.game-card {
+  background: linear-gradient(150deg, #352526eF, #171316eF);
+  border-color: #e7bd6333;
+  box-shadow: inset 0 1px #ffffff0c, 0 18px 45px #0005;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.game-card:hover { border-color: var(--morocco-gold); box-shadow: 0 18px 45px #0007, 0 0 25px #e7bd6320; transform: perspective(900px) rotateX(1deg) translateY(-5px); }
+.game-icon { background: linear-gradient(145deg, #16834b33, #b4233233); }
+.play { color: #20170d; background: linear-gradient(105deg, #f3d58c, #dcae4e); }
+button, .play, .continue a { transition: transform .18s ease, filter .18s ease, box-shadow .18s ease; }
+button:hover { transform: translateY(-2px); }
+:focus-visible { outline-color: var(--morocco-gold); }
+html[data-theme="light"] body { color: #251b17; background: #f3ead9; }
+html[data-theme="light"] .game-card,
+html[data-theme="light"] .stat,
+html[data-theme="light"] .tips,
+html[data-theme="light"] nav,
+html[data-theme="light"] .nav-link,
+html[data-theme="light"] #gameSearch,
+html[data-theme="light"] #sortSel { color: #251b17; background-color: #fffaf0; }
+html[data-theme="light"] .game-card p,
+html[data-theme="light"] .subtitle,
+html[data-theme="light"] .tips li { color: #524337; }
+@media (prefers-reduced-motion: reduce) { .game-card:hover { transform: none; } }
 </style>
+<script>
+(() => {
+  const store = (key, value) => { try { localStorage.setItem(key, value); } catch (error) { console.error("Preference non sauvegardée :", error); } };
+  let theme = "dark";
+  try { theme = localStorage.getItem("arabi-theme") === "light" ? "light" : "dark"; } catch (error) { console.error("Préférence du thème inaccessible :", error); }
+  document.documentElement.dataset.theme = theme;
+  document.addEventListener("DOMContentLoaded", () => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = theme === "light" ? "☾" : "☀";
+    button.setAttribute("aria-label", theme === "light" ? "Activer le thème sombre" : "Activer le thème clair");
+    button.title = button.getAttribute("aria-label");
+    Object.assign(button.style, { position: "fixed", left: "10px", top: "50%", zIndex: "1100", transform: "translateY(-50%)", width: "42px", height: "46px", padding: "0", borderRadius: "14px", border: "1px solid #e7bd6377", background: "#211a1bed", color: "#f3d58c", fontSize: "21px", cursor: "pointer", boxShadow: "0 8px 24px #0007" });
+    button.addEventListener("click", () => {
+      theme = theme === "light" ? "dark" : "light";
+      document.documentElement.dataset.theme = theme;
+      button.textContent = theme === "light" ? "☾" : "☀";
+      button.setAttribute("aria-label", theme === "light" ? "Activer le thème sombre" : "Activer le thème clair");
+      button.title = button.getAttribute("aria-label");
+      store("arabi-theme", theme);
+    });
+    document.body.appendChild(button);
+  });
+})();
+</script>
+<script>
+(() => {
+  const style=document.createElement("style");
+  style.textContent="@keyframes arabi-enter{from{opacity:0}to{opacity:1}}body{animation:arabi-enter .28s ease both}body.arabi-exit{opacity:0;transition:opacity .16s ease}@media(prefers-reduced-motion:reduce){body{animation:none!important}body.arabi-exit{transition:none!important}}";
+  document.head.appendChild(style);
+  document.addEventListener("DOMContentLoaded",()=>document.addEventListener("click",event=>{
+    const link=event.target.closest("a[href]");if(!link||link.target||link.hasAttribute("download"))return;
+    const target=new URL(link.href,location.href);
+    if(target.origin!==location.origin||target.pathname===location.pathname||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+    event.preventDefault();document.body.classList.add("arabi-exit");setTimeout(()=>location.assign(target.href),160);
+  }));
+})();
+</script>
 </head>
 
 <body>
@@ -318,16 +410,16 @@ footer strong { color: var(--gold); }
       <article class="game-card" data-id="driver" data-cat="course" style="--a:#007f84;--b:#102b5d;--acc:#46f0ed">
         <div class="card-top"><span class="badge">🏎️ Course</span><button class="fav" type="button" aria-pressed="false" aria-label="Ajouter ARABI DRIVER aux favoris">☆</button></div>
         <div class="game-icon">🚗</div>
-        <h3>ARABI DRIVER</h3>
-        <p lang="ar" dir="rtl">🚦 تفادى السيارات، جمع الفلوس ورد بالك من البوليس اللي كيتبعك! 🚔</p>
+        <h3>ARABI DRIFT</h3>
+        <p lang="ar" dir="rtl">🚗 سوق فكازا، دريفت، كمّل المهمات وهرب من الدرك!</p>
         <a class="play" href="page4.html">▶ JOUER A LBATAL!</a>
       </article>
 
-      <article class="game-card" data-id="drift" data-cat="course" style="--a:#ff8a3d;--b:#5b2a86;--acc:#ffa24d">
-        <div class="card-top"><span class="badge">🏎️ Course</span><button class="fav" type="button" aria-pressed="false" aria-label="Ajouter ARABI DRIFT: CASA aux favoris">☆</button></div>
+      <article class="game-card" data-id="survivors" data-cat="action" style="--a:#ff8a3d;--b:#5b2a86;--acc:#ffa24d">
+        <div class="card-top"><span class="badge">⚔️ Action</span><button class="fav" type="button" aria-pressed="false" aria-label="Ajouter ARABI SURVIVORS aux favoris">☆</button></div>
         <div class="game-icon">🌃</div>
-        <h3>ARABI DRIFT: CASA</h3>
-        <p lang="ar" dir="rtl">عيش أجواء كازا فالليل! 🏎️ تفادى السيارات، جمع العملات، ودير Drift باش تطلع فالمستويات!</p>
+        <h3>ARABI SURVIVORS</h3>
+        <p lang="ar" dir="rtl">حارب موجات الزومبي، طوّر الأسلحة ديالك وحاول تبقى عايش!</p>
         <a class="play" href="page5.html">▶ JOUER A LBATAL!</a>
       </article>
 
@@ -435,6 +527,34 @@ footer strong { color: var(--gold); }
     card.dataset.order = i;
     card.dataset.name = $("h3", card).textContent.trim();
     card.dataset.search = norm($("h3", card).textContent + " " + $("p", card).textContent + " " + card.dataset.cat);
+    const record = document.createElement("span");
+    record.className = "best-badge";
+    record.setAttribute("aria-label", "Meilleur résultat");
+    const readRecord = () => {
+      const readJson = key => { try { return JSON.parse(localStorage.getItem(key) || "null"); } catch (error) { console.error("Lecture du meilleur score impossible :", error); return null; } };
+      const readNumber = key => { try { return Number(localStorage.getItem(key)) || 0; } catch (error) { console.error("Lecture du meilleur score impossible :", error); return 0; } };
+      const objectMax = value => value && typeof value === "object" ? Math.max(0, ...Object.values(value).filter(Number.isFinite)) : 0;
+      switch (card.dataset.id) {
+        case "runner": return readNumberFromSave("arabiPage3", "best") + " m";
+        case "driver": return "Mission " + (readNumberFromSave("arabiDrift", "mi") + 1);
+        case "survivors": return readNumberFromSave("arabiSurvivors", "best");
+        case "phantom": return readNumber("phantomBest");
+        case "shadow": return Math.max(readNumberFromSave("shadowOps2", "best"), readNumber("shadow-best"));
+        case "city": return readNumberFromSave("arabi_city_builder_page8", "level") + " nv.";
+        case "stickman": return objectMax(readJson("arabi-stickman"));
+        case "color": return objectMax(readJson("arabi-color-claim")) + "%";
+        case "fight": return readNumber("arabi-fight") + "/6";
+        default: return 0;
+      }
+      function readNumberFromSave(key, field) {
+        const value = readJson(key);
+        const score = value && Number(value[field]);
+        return Number.isFinite(score) ? score : 0;
+      }
+    };
+    const recordValue = readRecord();
+    record.textContent = "🏆 " + (recordValue || "Meilleur score : —");
+    card.insertBefore(record, $("h3", card).nextSibling);
   });
 
   function paintFav(card) {
